@@ -1,0 +1,3 @@
+[submodule "external/Megatron-Bridge"]
+	path = external/Megatron-Bridge
+	url = https://github.com/NVIDIA-NeMo/Megatron-Bridge
