@@ -1,0 +1,65 @@
+run:
+  name: nano_hdl_lora_sft_v001
+  seed: 42
+  output_dir: outputs/checkpoints/nano_hdl_lora_sft_v001
+  log_jsonl: logs/nano_hdl_lora_sft_v001.jsonl
+
+model:
+  family: nemotron3
+  size: nano
+  hf_model_id: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  megatron_bridge_path: external/Megatron-Bridge
+  megatron_checkpoint_path: outputs/checkpoints/nano_megatron_base
+  hf_output_path: outputs/hf_merged/nano_hdl_lora_sft_v001
+
+environment:
+  container: nvcr.io/nvidia/nemo:25.11.nemotron_3_nano
+  nproc_per_node: 8
+  cuda_visible_devices: "0,1,2,3,4,5,6,7"
+
+data:
+  stage: sft
+  train_file: data/processed/hdl_sft_train.jsonl
+  val_file: data/processed/hdl_sft_val.jsonl
+  max_seq_length: 8192
+  packed_sequence: true
+  assistant_only_loss: true
+
+training:
+  stage: sft_lora
+  global_batch_size: 128
+  micro_batch_size: 1
+  train_iters: 100
+  lr: 0.0001
+  min_lr: 0.00001
+  warmup_iters: 10
+  save_interval: 50
+  log_interval: 5
+  precision: bf16
+
+parallelism:
+  tensor_model_parallel_size: 1
+  expert_model_parallel_size: 8
+  pipeline_model_parallel_size: 1
+  context_parallel_size: 1
+  sequence_parallel: true
+
+lora:
+  enabled: true
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - linear_qkv
+    - linear_proj
+    - linear_fc1
+    - linear_fc2
+    - in_proj
+    - out_proj
+
+wandb:
+  enabled: true
+  project: chipforge-nemotron3
+  entity: your-team-name
+  name: nano_hdl_lora_sft_v001
+  api_key_env: WANDB_API_KEY
