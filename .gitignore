@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+my_env/
+.env
+
+# Logs
+logs/*.jsonl
+wandb/
+
+# Data
+data/raw/*
+data/processed/*
+data/manifests/*
+
+# Outputs
+outputs/checkpoints/*
+outputs/hf_merged/*
+
+# Keep folders
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/manifests/.gitkeep
+!outputs/checkpoints/.gitkeep
+!outputs/hf_merged/.gitkeep
+!logs/.gitkeep
+
+# Large files
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.nemo
